@@ -73,15 +73,19 @@ def solve(data):
         heapq.heapify(heap)
         cnt = 0
         total = 0
+        # Local bindings for the hot loop: attribute/global lookups and
+        # repeated list indexing are the main cost left after packing.
+        dist_local = dist
+        adj_local = adj
         while heap:
             code = heappop(heap)
             u = code & 8191
             d = code >> 13
-            if d != dist[u]:
+            if d != dist_local[u]:
                 continue
             cnt += 1
             total += d
-            for e in adj[u]:
+            for e in adj_local[u]:
                 v = e >> 20
                 nd = d + (e & 1048575)
                 if nd < dist[v]:
